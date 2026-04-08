@@ -1,0 +1,659 @@
+import java.util.*;
+import java.io.*;
+
+// -------------------------------------------------------
+// Person class - Base class for any person in the system
+// Demonstrates: Encapsulation (private fields + getters/setters)
+//               Inheritance (as parent class)
+// -------------------------------------------------------
+class Person {
+
+    // Private fields (Encapsulation)
+    private String name;
+    private String id;
+
+    // Constructor
+    public Person(String name, String id) {
+        this.name = name;
+        this.id = id;
+    }
+
+    // Getters and Setters (Encapsulation)
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    // Display info - will be overridden by child class
+    public String displayInfo() {
+        return "Name: " + name + " | ID: " + id;
+    }
+
+    // toString override
+    @Override
+    public String toString() {
+        return name + " (" + id + ")";
+    }
+}
+
+// -------------------------------------------------------
+// Student class - Represents a student record
+// Demonstrates: Inheritance (extends Person)
+//               Encapsulation (private fields + getters/setters)
+//               Polymorphism (overrides displayInfo and toString)
+// -------------------------------------------------------
+class Student extends Person {
+
+    // Private fields (Encapsulation)
+    private int mathGrade;
+    private int scienceGrade;
+    private int englishGrade;
+    private double gpa;
+
+    // Constructor
+    public Student(String name, String id, int mathGrade, int scienceGrade, int englishGrade, double gpa) {
+        super(name, id);  // Call parent constructor (Inheritance)
+        this.mathGrade = mathGrade;
+        this.scienceGrade = scienceGrade;
+        this.englishGrade = englishGrade;
+        this.gpa = gpa;
+    }
+
+    // Getters and Setters (Encapsulation)
+    public int getMathGrade() {
+        return mathGrade;
+    }
+
+    public void setMathGrade(int mathGrade) {
+        this.mathGrade = mathGrade;
+    }
+
+    public int getScienceGrade() {
+        return scienceGrade;
+    }
+
+    public void setScienceGrade(int scienceGrade) {
+        this.scienceGrade = scienceGrade;
+    }
+
+    public int getEnglishGrade() {
+        return englishGrade;
+    }
+
+    public void setEnglishGrade(int englishGrade) {
+        this.englishGrade = englishGrade;
+    }
+
+    public double getGpa() {
+        return gpa;
+    }
+
+    public void setGpa(double gpa) {
+        this.gpa = gpa;
+    }
+
+    // -------------------------------------------------------
+    // Calculate Grade based on marks
+    // -------------------------------------------------------
+    public static String calculateGrade(double marks) {
+        if (marks >= 90 && marks <= 100) {
+            return "A";
+        } else if (marks >= 80 && marks <= 89) {
+            return "B";
+        } else if (marks >= 70 && marks <= 79) {
+            return "C";
+        } else if (marks >= 60 && marks <= 69) {
+            return "D";
+        } else {
+            return "F";
+        }
+    }
+
+    // -------------------------------------------------------
+    // Calculate Grade Point based on grade letter
+    // -------------------------------------------------------
+    public static double calculateGradePoint(String grade) {
+        if (grade.equals("A")) {
+            return 4.0;
+        } else if (grade.equals("B")) {
+            return 3.0;
+        } else if (grade.equals("C")) {
+            return 2.0;
+        } else if (grade.equals("D")) {
+            return 1.0;
+        } else {
+            return 0.0;
+        }
+    }
+
+    // -------------------------------------------------------
+    // Calculate GPA from three subject marks
+    // -------------------------------------------------------
+    public static double calculateGPA(int math, int science, int english) {
+        double gp1 = calculateGradePoint(calculateGrade(math));
+        double gp2 = calculateGradePoint(calculateGrade(science));
+        double gp3 = calculateGradePoint(calculateGrade(english));
+        double gpa = (gp1 + gp2 + gp3) / 3;
+        return gpa;
+    }
+
+    // -------------------------------------------------------
+    // Recalculate and update GPA (used after updating marks)
+    // -------------------------------------------------------
+    public void recalculateGPA() {
+        this.gpa = calculateGPA(mathGrade, scienceGrade, englishGrade);
+    }
+
+    // -------------------------------------------------------
+    // Convert student data to CSV format for file saving
+    // -------------------------------------------------------
+    public String toFileString() {
+        return getName() + "," + getId() + "," + mathGrade + "," + scienceGrade + "," + englishGrade + "," + gpa;
+    }
+
+    // -------------------------------------------------------
+    // Method Overriding - displayInfo (Polymorphism)
+    // Shows more detail than the parent Person class
+    // -------------------------------------------------------
+    @Override
+    public String displayInfo() {
+        return "Name: " + getName() +
+               " | Student ID: " + getId() +
+               " | Maths: " + mathGrade +
+               " | Science: " + scienceGrade +
+               " | English: " + englishGrade +
+               " | GPA: " + String.format("%.2f", gpa);
+    }
+
+    // -------------------------------------------------------
+    // Method Overriding - toString (Polymorphism)
+    // -------------------------------------------------------
+    @Override
+    public String toString() {
+        return getName() + " (" + getId() + ") - GPA: " + String.format("%.2f", gpa);
+    }
+}
+
+// -------------------------------------------------------
+// StudentGradeSystem - Main class with menu and file handling
+// Demonstrates: ArrayList, Modular methods, File I/O,
+//               Input validation, Menu-driven interface
+// -------------------------------------------------------
+public class StudentGradeSystem {
+
+    // ArrayList to store student objects
+    static ArrayList<Student> students = new ArrayList<Student>();
+
+    static final String fileName = "students.txt";
+
+    // -------------------------------------------------------
+    // Safely read a menu choice (handles letters/symbols)
+    // -------------------------------------------------------
+    static int readMenuChoice(Scanner sc) {
+        while (true) {
+            String input = sc.next();
+
+            boolean isNumber = true;
+            if (input.length() == 0) {
+                isNumber = false;
+            }
+            for (int i = 0; i < input.length(); i++) {
+                char c = input.charAt(i);
+                if (c < '0' || c > '9') {
+                    isNumber = false;
+                }
+            }
+
+            if (isNumber == false) {
+                System.out.println("  [!] Invalid input! Please enter a number. Try again.");
+                System.out.print("Enter your Option (e.g. 1): ");
+            } else {
+                return Integer.parseInt(input);
+            }
+        }
+    }
+
+    // -------------------------------------------------------
+    // Safely read a mark (handles letters/symbols)
+    // -------------------------------------------------------
+    static int readMark(Scanner sc, String subject) {
+        while (true) {
+            String input = sc.next();
+
+            boolean isNumber = true;
+            if (input.length() == 0) {
+                isNumber = false;
+            }
+            for (int i = 0; i < input.length(); i++) {
+                char c = input.charAt(i);
+                if (c < '0' || c > '9') {
+                    isNumber = false;
+                }
+            }
+
+            if (isNumber == false) {
+                System.out.println("  [!] Invalid input! Please enter a number. Try again.");
+                System.out.print(subject + " : ");
+            } else {
+                int value = Integer.parseInt(input);
+                if (value < 0 || value > 100) {
+                    System.out.println("  [!] Invalid input! Marks must be between 0 and 100. Try again.");
+                    System.out.print(subject + " : ");
+                } else {
+                    return value;
+                }
+            }
+        }
+    }
+
+    // -------------------------------------------------------
+    // Safely read a record number (handles letters/symbols)
+    // -------------------------------------------------------
+    static int readRecordNumber(Scanner sc) {
+        while (true) {
+            String input = sc.next();
+
+            boolean isNumber = true;
+            if (input.length() == 0) {
+                isNumber = false;
+            }
+            for (int i = 0; i < input.length(); i++) {
+                char c = input.charAt(i);
+                if (c < '0' || c > '9') {
+                    isNumber = false;
+                }
+            }
+
+            if (isNumber == false) {
+                System.out.println("  [!] Invalid input! Please enter a number. Try again.");
+                System.out.print("Enter Record number: ");
+            } else {
+                return Integer.parseInt(input);
+            }
+        }
+    }
+
+    // -------------------------------------------------------
+    // Validate Student ID (must be exactly 9 digits)
+    // -------------------------------------------------------
+    static String readValidId(Scanner sc) {
+        String id = sc.nextLine();
+
+        boolean idValid = false;
+        while (idValid == false) {
+            if (id.length() != 9) {
+                System.out.println("  [!] Invalid input! Student ID must be exactly 9 digits. Try again.");
+                System.out.print("Enter your Student ID (9 digits): ");
+                id = sc.nextLine();
+            } else {
+                boolean allDigits = true;
+                for (int i = 0; i < id.length(); i++) {
+                    char c = id.charAt(i);
+                    if (c < '0' || c > '9') {
+                        allDigits = false;
+                    }
+                }
+
+                if (allDigits == false) {
+                    System.out.println("  [!] Invalid input! Student ID must contain numbers only. Try again.");
+                    System.out.print("Enter your Student ID (9 digits): ");
+                    id = sc.nextLine();
+                } else {
+                    idValid = true;
+                }
+            }
+        }
+
+        return id;
+    }
+
+    // -------------------------------------------------------
+    // Load data from file into ArrayList
+    // -------------------------------------------------------
+    static void loadFromFile() {
+        try {
+            File file = new File(fileName);
+            if (!file.exists()) return;
+
+            Scanner fileReader = new Scanner(file);
+
+            while (fileReader.hasNextLine()) {
+                String line = fileReader.nextLine();
+                String[] data = line.split(",");
+
+                String name = data[0];
+                String id = data[1];
+                int math = Integer.parseInt(data[2]);
+                int science = Integer.parseInt(data[3]);
+                int english = Integer.parseInt(data[4]);
+                double gpa = Double.parseDouble(data[5]);
+
+                Student student = new Student(name, id, math, science, english, gpa);
+                students.add(student);
+            }
+
+            fileReader.close();
+        } catch (Exception e) {
+            System.out.println("  [!] Error loading file!");
+        }
+    }
+
+    // -------------------------------------------------------
+    // Save all student records to file
+    // -------------------------------------------------------
+    static void saveToFile() {
+        try {
+            PrintWriter writer = new PrintWriter(new FileWriter(fileName));
+
+            for (int i = 0; i < students.size(); i++) {
+                writer.println(students.get(i).toFileString());
+            }
+
+            writer.close();
+        } catch (IOException e) {
+            System.out.println("  [!] Error saving file!");
+        }
+    }
+
+    // -------------------------------------------------------
+    // 1. Add a new student record
+    // -------------------------------------------------------
+    static void addRecord(Scanner sc) {
+
+        sc.nextLine();
+
+        System.out.print("Enter your Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter your Student ID (9 digits): ");
+        String id = readValidId(sc);
+
+        // Marks input
+        System.out.println("\n-- Subject Marks (enter a number from 0 to 100) --");
+
+        System.out.print("Maths   : ");
+        int m = readMark(sc, "Maths  ");
+
+        System.out.print("Science : ");
+        int s = readMark(sc, "Science");
+
+        System.out.print("English : ");
+        int e = readMark(sc, "English");
+
+        double gpa = Student.calculateGPA(m, s, e);
+
+        // Create Student object and add to ArrayList
+        Student student = new Student(name, id, m, s, e, gpa);
+        students.add(student);
+
+        saveToFile();
+
+        System.out.println("\nYour Record has been added & saved!\n");
+    }
+
+    // -------------------------------------------------------
+    // 2. Show all student records
+    // -------------------------------------------------------
+    static void showRecords() {
+
+        if (students.size() == 0) {
+            System.out.println("\nThere are currently no Records stored!\n");
+            return;
+        }
+
+        System.out.println("\n=== STUDENTS ===");
+        for (int i = 0; i < students.size(); i++) {
+            System.out.println((i + 1) + ". " + students.get(i).displayInfo());
+        }
+        System.out.println();
+    }
+
+    // -------------------------------------------------------
+    // 3. Update an existing student record
+    // -------------------------------------------------------
+    static void updateRecord(Scanner sc) {
+
+        if (students.size() == 0) {
+            System.out.println("\nThere are currently no records stored!\n");
+            return;
+        }
+
+        showRecords();
+
+        System.out.print("Please enter a Record number to update: ");
+        int index = readRecordNumber(sc) - 1;
+
+        if (index < 0 || index >= students.size()) {
+            System.out.println("  [!] Invalid input! Please choose a valid record number. Try again.\n");
+            return;
+        }
+
+        Student student = students.get(index);
+
+        System.out.println("\nUpdating record for: " + student.getName());
+        System.out.println("What would you like to update?");
+        System.out.println("1. Name");
+        System.out.println("2. Student ID");
+        System.out.println("3. Marks");
+        System.out.println("4. All");
+        System.out.print("Enter your Option (e.g. 1): ");
+
+        int updateChoice = readMenuChoice(sc);
+
+        switch (updateChoice) {
+
+            case 1:
+                sc.nextLine();
+                System.out.print("Enter new Name: ");
+                String newName = sc.nextLine();
+                student.setName(newName);
+                break;
+
+            case 2:
+                sc.nextLine();
+                System.out.print("Enter new Student ID (9 digits): ");
+                String newId = readValidId(sc);
+                student.setId(newId);
+                break;
+
+            case 3:
+                System.out.println("\n-- Subject Marks (enter a number from 0 to 100) --");
+                System.out.print("Maths   : ");
+                int m = readMark(sc, "Maths  ");
+                System.out.print("Science : ");
+                int s = readMark(sc, "Science");
+                System.out.print("English : ");
+                int e = readMark(sc, "English");
+
+                student.setMathGrade(m);
+                student.setScienceGrade(s);
+                student.setEnglishGrade(e);
+                student.recalculateGPA();
+                break;
+
+            case 4:
+                sc.nextLine();
+                System.out.print("Enter new Name: ");
+                student.setName(sc.nextLine());
+
+                System.out.print("Enter new Student ID (9 digits): ");
+                String allId = readValidId(sc);
+                student.setId(allId);
+
+                System.out.println("\n-- Subject Marks (enter a number from 0 to 100) --");
+                System.out.print("Maths   : ");
+                int m2 = readMark(sc, "Maths  ");
+                System.out.print("Science : ");
+                int s2 = readMark(sc, "Science");
+                System.out.print("English : ");
+                int e2 = readMark(sc, "English");
+
+                student.setMathGrade(m2);
+                student.setScienceGrade(s2);
+                student.setEnglishGrade(e2);
+                student.recalculateGPA();
+                break;
+
+            default:
+                System.out.println("  [!] Invalid option! No changes made.\n");
+                return;
+        }
+
+        saveToFile();
+
+        System.out.println("\nRecord has been updated & saved!\n");
+    }
+
+    // -------------------------------------------------------
+    // 4. Search for a student by name or ID
+    // -------------------------------------------------------
+    static void searchRecord(Scanner sc) {
+
+        if (students.size() == 0) {
+            System.out.println("\nThere are currently no records stored!\n");
+            return;
+        }
+
+        sc.nextLine();
+
+        System.out.println("\nSearch by:");
+        System.out.println("1. Name");
+        System.out.println("2. Student ID");
+        System.out.print("Enter your Option (e.g. 1): ");
+
+        int searchChoice = readMenuChoice(sc);
+
+        if (searchChoice != 1 && searchChoice != 2) {
+            System.out.println("  [!] Invalid option!\n");
+            return;
+        }
+
+        sc.nextLine();
+
+        String keyword;
+        if (searchChoice == 1) {
+            System.out.print("Enter Name to search: ");
+            keyword = sc.nextLine().toLowerCase();
+        } else {
+            System.out.print("Enter Student ID to search: ");
+            keyword = sc.nextLine().toLowerCase();
+        }
+
+        // Search through all records
+        boolean found = false;
+        System.out.println("\n=== SEARCH RESULTS ===");
+
+        for (int i = 0; i < students.size(); i++) {
+            Student student = students.get(i);
+
+            boolean match = false;
+
+            if (searchChoice == 1) {
+                // Search by name (partial match, case-insensitive)
+                if (student.getName().toLowerCase().contains(keyword)) {
+                    match = true;
+                }
+            } else {
+                // Search by ID (exact or partial match)
+                if (student.getId().toLowerCase().contains(keyword)) {
+                    match = true;
+                }
+            }
+
+            if (match == true) {
+                System.out.println((i + 1) + ". " + student.displayInfo());
+                found = true;
+            }
+        }
+
+        if (found == false) {
+            System.out.println("No matching records found.");
+        }
+
+        System.out.println();
+    }
+
+    // -------------------------------------------------------
+    // 5. Delete a student record
+    // -------------------------------------------------------
+    static void deleteRecord(Scanner sc) {
+
+        if (students.size() == 0) {
+            System.out.println("\nThere are currently no records stored!\n");
+            return;
+        }
+
+        showRecords();
+
+        System.out.print("Please enter a Record number to delete: ");
+        int index = readRecordNumber(sc) - 1;
+
+        if (index < 0 || index >= students.size()) {
+            System.out.println("  [!] Invalid input! Please choose a valid record number. Try again.\n");
+            return;
+        }
+
+        System.out.println("Are you sure you want to delete: " + students.get(index).getName() + "? (y/n)");
+        String confirm = sc.next();
+
+        if (confirm.equals("y") || confirm.equals("Y")) {
+            students.remove(index);
+            saveToFile();
+            System.out.println("\nYour Record has been Deleted & Updated File!\n");
+        } else {
+            System.out.println("\nDeletion cancelled.\n");
+        }
+    }
+
+    // -------------------------------------------------------
+    // Main method - Menu-driven interface
+    // -------------------------------------------------------
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        loadFromFile();
+
+        System.out.println("====== Welcome to ESS. A Student Grade Record System ======");
+
+        int choice;
+
+        do {
+            System.out.println("========================= MENU ============================");
+            System.out.println("Please choose your desired options: ");
+            System.out.println("1. Add Record");
+            System.out.println("2. Show Records");
+            System.out.println("3. Update Record");
+            System.out.println("4. Search Record");
+            System.out.println("5. Delete Record");
+            System.out.println("6. Exit");
+            System.out.print("Enter your Option (e.g. 1): ");
+
+            choice = readMenuChoice(sc);
+
+            switch (choice) {
+                case 1: addRecord(sc); break;
+                case 2: showRecords(); break;
+                case 3: updateRecord(sc); break;
+                case 4: searchRecord(sc); break;
+                case 5: deleteRecord(sc); break;
+                case 6: System.out.println("Thanks For Using Our System!\nExiting System..."); break;
+                default: System.out.println("  [!] Invalid input! Please choose 1 to 6. Try again.");
+            }
+
+        } while (choice != 6);
+
+        sc.close();
+    }
+}
